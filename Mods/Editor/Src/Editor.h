@@ -122,6 +122,7 @@ class Editor : public IModInterface
         std::shared_ptr<EntityTreeNode> entityTreeNode, ZEntityRef rootEntity, ZTemplateEntityBlueprintFactory* templateEntityBlueprintFactory,
         const int parentIndex = -1, STemplateEntityBlueprint* templateEntityBlueprint = nullptr
     );
+    void AddReferencedChildren(std::shared_ptr<EntityTreeNode> entityTreeNode, ZEntityRef entityRef, IEntityBlueprintFactory* entityBlueprintFactory);
     std::shared_ptr<EntityTreeNode> FindNode(const ZEntityRef& entityRef, std::shared_ptr<EntityTreeNode> entityTreeNode) const;
     void SearchEntityNameInTree(
         std::shared_ptr<EntityTreeNode> node, const std::string& entityName,

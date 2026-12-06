@@ -1133,102 +1133,90 @@ void Editor::AddChildren(
 {
     const ZRuntimeResourceID& tbluRuntimeResourceID = templateEntityBlueprintFactory->m_ridResource;
 
-    if (!templateEntityBlueprints.contains(tbluRuntimeResourceID))
+    if (!templateEntityBlueprint)
+    {
+        const auto it = templateEntityBlueprints.find(tbluRuntimeResourceID);
+
+        if (it == templateEntityBlueprints.end())
+        {
+            return;
+        }
+
+        templateEntityBlueprint = &it->second;
+    }
+
+    for (size_t i = 0; i < templateEntityBlueprint->entityTemplates.Size(); ++i)
+    {
+        const auto& entityTemplate = templateEntityBlueprint->entityTemplates[i];
+
+        if (entityTemplate.parentIndex != parentIndex)
+        {
+            continue;
+        }
+
+        ZEntityRef entityRef = templateEntityBlueprintFactory->GetSubEntity(rootEntity.m_pEntityTypePtrPtr, i);
+
+        IEntityBlueprintFactory* entityBlueprintFactory = templateEntityBlueprintFactory->GetBlueprintResource(i);
+
+        auto childNode = std::make_shared<EntityTreeNode>(
+            i, entityTemplate.entityName.ToCString(), entityRef, tbluRuntimeResourceID, entityTemplate.entityTypeResourceIndex
+        );
+
+        childNode->parentNode = entityTreeNode;
+
+        // Add children defined in the current template factory.
+        AddChildren(childNode, rootEntity, templateEntityBlueprintFactory, childNode->entityIndex, templateEntityBlueprint);
+
+        // Add children from referenced template factories and aspect factories.
+        AddReferencedChildren(childNode, entityRef, entityBlueprintFactory);
+
+        childNode->hasChildren = !childNode->children.empty();
+
+        entityTreeNode->children.push_back(childNode);
+    }
+
+    entityTreeNode->hasChildren = !entityTreeNode->children.empty();
+
+    std::sort(
+        entityTreeNode->children.begin(), entityTreeNode->children.end(),
+        [](const std::shared_ptr<EntityTreeNode>& a, const std::shared_ptr<EntityTreeNode>& b) { return a->entityName < b->entityName; }
+    );
+}
+
+void Editor::AddReferencedChildren(
+    std::shared_ptr<EntityTreeNode> entityTreeNode, ZEntityRef entityRef, IEntityBlueprintFactory* entityBlueprintFactory
+)
+{
+    if (!entityBlueprintFactory)
     {
         return;
     }
 
-    templateEntityBlueprint = &templateEntityBlueprints[tbluRuntimeResourceID];
+    const auto vftbl = *reinterpret_cast<void**>(entityBlueprintFactory);
 
-    for (size_t i = 0; i < templateEntityBlueprint->entityTemplates.Size(); ++i)
+    if (vftbl == Globals::ZTemplateEntityBlueprintFactoryVFTbl)
     {
-        if (templateEntityBlueprint->entityTemplates[i].parentIndex == parentIndex)
-        {
-            ZEntityRef entityRef = templateEntityBlueprintFactory->GetSubEntity(rootEntity.m_pEntityTypePtrPtr, i);
-            IEntityBlueprintFactory* entityBlueprintFactory2 = templateEntityBlueprintFactory->GetBlueprintResource(i);
-            std::shared_ptr<EntityTreeNode> childNode = std::make_shared<EntityTreeNode>(
-                i, templateEntityBlueprint->entityTemplates[i].entityName.ToCString(), entityRef, tbluRuntimeResourceID,
-                templateEntityBlueprint->entityTemplates[i].entityTypeResourceIndex
-            );
+        auto* templateEntityBlueprintFactory = static_cast<ZTemplateEntityBlueprintFactory*>(entityBlueprintFactory);
 
-            childNode->parentNode = entityTreeNode;
+        const int rootEntityIndex = templateEntityBlueprintFactory->m_rootEntityIndex;
 
-            AddChildren(childNode, rootEntity, templateEntityBlueprintFactory, childNode->entityIndex, templateEntityBlueprint);
+        entityTreeNode->entityIndexInReferencedTEMP = rootEntityIndex;
 
-            if (*reinterpret_cast<void**>(entityBlueprintFactory2) == Globals::ZTemplateEntityBlueprintFactoryVFTbl)
-            {
-                ZTemplateEntityBlueprintFactory* templateEntityBlueprintFactory2 =
-                    static_cast<ZTemplateEntityBlueprintFactory*>(entityBlueprintFactory2);
+        AddChildren(entityTreeNode, entityRef, templateEntityBlueprintFactory, rootEntityIndex);
 
-                childNode->entityIndexInReferencedTEMP = templateEntityBlueprintFactory2->m_rootEntityIndex;
+        ZEntityRef rootEntityRef = templateEntityBlueprintFactory->GetSubEntity(entityRef.m_pEntityTypePtrPtr, rootEntityIndex);
 
-                AddChildren(childNode, childNode->entityRef, templateEntityBlueprintFactory2, childNode->entityIndexInReferencedTEMP);
+        IEntityBlueprintFactory* rootEntityBlueprintFactory = templateEntityBlueprintFactory->GetBlueprintResource(rootEntityIndex);
 
-                ZEntityRef entityRef2 =
-                    templateEntityBlueprintFactory2->GetSubEntity(childNode->entityRef.m_pEntityTypePtrPtr, childNode->entityIndexInReferencedTEMP);
-                IEntityBlueprintFactory* entityBlueprintFactory3 =
-                    templateEntityBlueprintFactory2->GetBlueprintResource(childNode->entityIndexInReferencedTEMP);
-
-                if (*reinterpret_cast<void**>(entityBlueprintFactory3) == Globals::ZTemplateEntityBlueprintFactoryVFTbl)
-                {
-                    ZTemplateEntityBlueprintFactory* templateEntityBlueprintFactory3 =
-                        static_cast<ZTemplateEntityBlueprintFactory*>(entityBlueprintFactory3);
-
-                    childNode->entityIndexInReferencedTEMP = templateEntityBlueprintFactory3->m_rootEntityIndex;
-
-                    AddChildren(childNode, entityRef2, templateEntityBlueprintFactory3, childNode->entityIndexInReferencedTEMP);
-                }
-                else if (*reinterpret_cast<void**>(entityBlueprintFactory3) == Globals::ZAspectEntityBlueprintFactoryVFTbl)
-                {
-                    ZAspectEntityBlueprintFactory* aspectEntityBlueprintFactory =
-                        static_cast<ZAspectEntityBlueprintFactory*>(entityBlueprintFactory3);
-                    IEntityBlueprintFactory* aspectFactory = aspectEntityBlueprintFactory->m_aspectFactories[0];
-
-                    if (*reinterpret_cast<void**>(aspectFactory) == Globals::ZTemplateEntityBlueprintFactoryVFTbl)
-                    {
-                        ZTemplateEntityBlueprintFactory* templateEntityBlueprintFactory3 =
-                            static_cast<ZTemplateEntityBlueprintFactory*>(aspectFactory);
-
-                        childNode->entityIndexInReferencedTEMP = templateEntityBlueprintFactory3->m_rootEntityIndex;
-
-                        AddChildren(childNode, childNode->entityRef, templateEntityBlueprintFactory3, childNode->entityIndexInReferencedTEMP);
-                    }
-                }
-            }
-            else if (*reinterpret_cast<void**>(entityBlueprintFactory2) == Globals::ZAspectEntityBlueprintFactoryVFTbl)
-            {
-                ZAspectEntityBlueprintFactory* aspectEntityBlueprintFactory = static_cast<ZAspectEntityBlueprintFactory*>(entityBlueprintFactory2);
-                IEntityBlueprintFactory* aspectFactory = aspectEntityBlueprintFactory->m_aspectFactories[0];
-
-                if (*reinterpret_cast<void**>(aspectFactory) == Globals::ZTemplateEntityBlueprintFactoryVFTbl)
-                {
-                    ZTemplateEntityBlueprintFactory* templateEntityBlueprintFactory2 = static_cast<ZTemplateEntityBlueprintFactory*>(aspectFactory);
-
-                    childNode->entityIndexInReferencedTEMP = templateEntityBlueprintFactory2->m_rootEntityIndex;
-
-                    AddChildren(childNode, childNode->entityRef, templateEntityBlueprintFactory2, childNode->entityIndexInReferencedTEMP);
-                }
-            }
-
-            if (childNode->children.size() > 0)
-            {
-                childNode->hasChildren = true;
-            }
-
-            entityTreeNode->children.push_back(childNode);
-        }
+        AddReferencedChildren(entityTreeNode, rootEntityRef, rootEntityBlueprintFactory);
     }
+    else if (vftbl == Globals::ZAspectEntityBlueprintFactoryVFTbl)
+    {
+        auto* aspectEntityBlueprintFactory = static_cast<ZAspectEntityBlueprintFactory*>(entityBlueprintFactory);
 
-    if (entityTreeNode->children.size() > 0)
-    {
-        std::sort(
-            entityTreeNode->children.begin(), entityTreeNode->children.end(),
-            [](const std::shared_ptr<EntityTreeNode> a, const std::shared_ptr<EntityTreeNode> b) { return a->entityName < b->entityName; }
-        );
-    }
-    else
-    {
-        entityTreeNode->hasChildren = false;
+        IEntityBlueprintFactory* aspectFactory = aspectEntityBlueprintFactory->m_aspectFactories[0];
+
+        AddReferencedChildren(entityTreeNode, entityRef, aspectFactory);
     }
 }
 
@@ -2124,6 +2112,23 @@ void Editor::AddBlueprintNodesAndPins(const ZRuntimeResourceID& tbluRuntimeResou
 
 DEFINE_THISCALL_MOD_DETOUR(Editor, void, ZEntitySceneContext_CreateScene, ZEntitySceneContext* p_EntitySceneContext, const ZString& p_StreamingState)
 {
+    for (const auto& p : (*Globals::TypeRegistry)->m_typeNameMap)
+    {
+        if (p.m_value->typeNum == 24)
+        {
+            int a = 2;
+        }
+
+        if (p.m_value->typeNum == 21)
+        {
+            int a = 2;
+        }
+
+        if (p.m_value->typeNum != 0)
+        {
+            int a = 2;
+        }
+    }
     rootNode = std::make_shared<EntityTreeNode>();
 
     rootNode->entityName = "Scene";
@@ -2159,8 +2164,9 @@ DEFINE_THISCALL_MOD_DETOUR(Editor, void, ZEntitySceneContext_ClearScene, ZEntity
 }
 
 DEFINE_THISCALL_MOD_DETOUR(
-    Editor, void, ZTemplateEntityBlueprintFactory_ZTemplateEntityBlueprintFactory, ZTemplateEntityBlueprintFactory* p_TemplateEntityBlueprintFactory,
-    STemplateEntityBlueprint* p_TemplateEntityBlueprint, ZResourcePending& p_ResourcePending
+    Editor, ZTemplateEntityBlueprintFactory*, ZTemplateEntityBlueprintFactory_ZTemplateEntityBlueprintFactory,
+    ZTemplateEntityBlueprintFactory* p_TemplateEntityBlueprintFactory, STemplateEntityBlueprint* p_TemplateEntityBlueprint,
+    ZResourcePending& p_ResourcePending
 )
 {
     const unsigned int resourceDataSize = p_ResourcePending.m_pResourceReader.GetTarget()->m_nResourceDataSize;
