@@ -189,7 +189,7 @@ class Editor : public IModInterface
     DECLARE_THISCALL_MOD_DETOUR(Editor, void, ZEntitySceneContext_ClearScene, ZEntitySceneContext* p_EntitySceneContext, bool p_FullyUnloadScene);
 
     DECLARE_THISCALL_MOD_DETOUR(
-        Editor, void, ZTemplateEntityBlueprintFactory_ZTemplateEntityBlueprintFactory,
+        Editor, ZTemplateEntityBlueprintFactory*, ZTemplateEntityBlueprintFactory_ZTemplateEntityBlueprintFactory,
         ZTemplateEntityBlueprintFactory* p_TemplateEntityBlueprintFactory, STemplateEntityBlueprint* p_TemplateEntityBlueprint,
         ZResourcePending& p_ResourcePending
     );
