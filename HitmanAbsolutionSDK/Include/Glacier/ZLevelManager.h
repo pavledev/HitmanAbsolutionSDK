@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Functions.h"
+
 #include "IComponentInterface.h"
 #include "ZEntity.h"
 #include "ZHitman5.h"
@@ -30,6 +32,41 @@ struct SSceneParameters
 class ZLevelManager : public IComponentInterface
 {
   public:
+    /**
+     * Load a scene and start it from one of its checkpoints.
+     * The engine loads the scene after the current frame, in place of the scene that is running.
+     * Do not call this while a scene is still loading, because it crashes the game.
+     * @param p_GameMode The game mode to start the scene in.
+     * @param p_SceneResource The resource ID of the scene (eg. assembly:/scenes/l01b/l01b_main.entity).
+     * @param p_CheckpointIndex The index of the checkpoint in m_aCheckPoints of the scene's ZCheckPointManagerEntity.
+     * @param p_StartCheckpointID The token of the checkpoint to start from, empty when starting by index.
+     * @param p_BonusWeapon The bonus weapon's token, or an empty token for none.
+     * @param p_BonusOutfit The bonus outfit's token, or an empty token for none.
+     * @param p_Restoring Whether a saved game is being restored.
+     * @param p_UseSaveGame Whether to use the saved game. The main menu passes true for a story mission.
+     */
+    void SwitchToScene(
+        const ECheckpointGameMode p_GameMode, const ZString& p_SceneResource, const int32_t p_CheckpointIndex,
+        const STokenID& p_StartCheckpointID = STokenID(), const STokenID p_BonusWeapon = STokenID(), const STokenID p_BonusOutfit = STokenID(),
+        const bool p_Restoring = false, const bool p_UseSaveGame = true
+    )
+    {
+        Functions::ZLevelManager_SwitchToScene->Call(
+            this, p_GameMode, p_SceneResource, p_CheckpointIndex, p_StartCheckpointID, p_BonusWeapon, p_BonusOutfit, p_Restoring, p_UseSaveGame
+        );
+    }
+
+    /**
+     * Start a story mission from one of its checkpoints, as the main menu does.
+     * A mission loads only the sections that its checkpoint needs, so this starts any part of a mission.
+     * @param p_SceneResource The resource ID of the mission's scene (eg. assembly:/scenes/l01b/l01b_main.entity).
+     * @param p_CheckpointIndex The index of the checkpoint to start from, 0 being the start of the mission.
+     */
+    void StartMission(const ZString& p_SceneResource, const int32_t p_CheckpointIndex = 0)
+    {
+        SwitchToScene(eCGM_STORYMODE, p_SceneResource, p_CheckpointIndex);
+    }
+
     SSceneParameters m_SceneTransitionData;            // 0x4
     PAD(0x10);                                         // 0x34
     TEntityRef<ZHitman5> m_rHitman;                    // 0x44
