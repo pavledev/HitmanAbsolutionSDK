@@ -72,6 +72,15 @@ PATTERN_THISCALL_FUNCTION(
     ZCheckPointManagerEntity_ActivateJumpPoint, void(ZCheckPointManagerEntity* th, int32_t iIndex, bool bResetHitman)
 );
 
+PATTERN_THISCALL_FUNCTION(
+    "\x55\x8B\xEC\x8B\x45\x0C\x56\x8B\xF1\x57\x8D\x7E\x04\x50\x8B\xCF\xC6\x46\x34\x01\xE8\x00\x00\x00\x00\x83\xBE\x84\x00\x00\x00\x19",
+    "xxxxxxxxxxxxxxxxxxxxx????xxxxxxx", ZLevelManager_SwitchToScene,
+    void(
+        ZLevelManager* th, ECheckpointGameMode eGameMode, const ZString& sSceneResource, int32_t nCheckpointIndex, const STokenID& sStartCheckpointID,
+        STokenID BonusWeapon, STokenID BonusOutfit, bool bRestoring, bool bUseSaveGame
+    )
+);
+
 PATTERN_CDECL_FUNCTION(
     "\x56\xE8\x00\x00\x00\x00\x68\x00\x00\x00\x00\xE8\x00\x00\x00\x00\x83\xC4\x00\x8B\xF0\xE8\x00\x00\x00\x00\x8B\xC6",
     "xx????x????x????xx?xxx????xx", ZConfigCommand_First, ZConfigCommand*()

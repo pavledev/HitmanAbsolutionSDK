@@ -15,6 +15,9 @@ class ZCameraEntity;
 class ZFreeCameraControlEntity;
 class ZHM5MainCamera;
 class ZCheckPointManagerEntity;
+class ZLevelManager;
+enum ECheckpointGameMode;
+struct STokenID;
 class ZConfigCommand;
 class ZEngineAppCommon;
 class ZIniFile;
@@ -89,6 +92,11 @@ class HitmanAbsolutionSDK_API Functions
     static ThiscallEngineFunction<void(ZHM5MainCamera* th, const float4& vLookTo)>* ZHM5MainCamera_SetCameraDirection;
 
     static ThiscallEngineFunction<void(ZCheckPointManagerEntity* th, int32_t iIndex, bool bResetHitman)>* ZCheckPointManagerEntity_ActivateJumpPoint;
+
+    static ThiscallEngineFunction<void(
+        ZLevelManager* th, ECheckpointGameMode eGameMode, const ZString& sSceneResource, int32_t nCheckpointIndex, const STokenID& sStartCheckpointID,
+        STokenID BonusWeapon, STokenID BonusOutfit, bool bRestoring, bool bUseSaveGame
+    )>* ZLevelManager_SwitchToScene;
 
     static CdeclEngineFunction<ZConfigCommand*()>* ZConfigCommand_First;
 
