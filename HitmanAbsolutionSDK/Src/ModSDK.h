@@ -208,6 +208,11 @@ class ModSDK : public IModSDK
     );
     DECLARE_THISCALL_DETOUR_WITH_CONTEXT(ModSDK, void, ZEngineAppCommon_Uninitialize, ZEngineAppCommon* p_EngineAppCommon);
 
+    DECLARE_THISCALL_DETOUR_WITH_CONTEXT(
+        ModSDK, ZRuntimeResourceID*, ZLevelSelectManager_GetBootMovie, ZLevelSelectManager* p_LevelSelectManager, ZRuntimeResourceID& p_Result
+    );
+    DECLARE_THISCALL_DETOUR_WITH_CONTEXT(ModSDK, void, ZMenuManager_SetStartupState, ZMenuManager* p_MenuManager, EMenuStartupState p_NewState);
+
     DECLARE_THISCALL_DETOUR_WITH_CONTEXT(ModSDK, void, ZRenderDevice_Present, ZRenderDevice* p_RenderDevice);
     DECLARE_THISCALL_DETOUR_WITH_CONTEXT(
         ModSDK, void, ZRenderSwapChain_Resize, ZRenderSwapChain* p_RenderSwapChain, const SRenderDestinationDesc* p_Description
@@ -215,6 +220,9 @@ class ModSDK : public IModSDK
 
     bool m_ReadHMAIni = true;
     bool m_EnableResourcePatching = false;
+
+    std::string m_StartMission; // Scene to start instead of the main menu, empty for none.
+    int32_t m_StartCheckpoint = 0;
 
     bool m_UIEnabled = true;
     uint8_t m_ConsoleScanCode = 0x29;  // Grave / Tilde key

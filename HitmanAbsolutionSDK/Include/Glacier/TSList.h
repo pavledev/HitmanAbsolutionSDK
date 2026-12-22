@@ -19,7 +19,7 @@ template<typename T> class TSListIterator : public TIterator<T>
     const TSListNode<T>& Node() const
     {
         return *reinterpret_cast<const TSListNode<T>*>(
-            reinterpret_cast<const char*>(this->m_pCurrent) - offsetof(TSListNode<T>, TSListNode<T>::m_data)
+            reinterpret_cast<const char*>(this->m_pCurrent) - offsetof(TSListNode<T>, m_data)
         );
     }
 

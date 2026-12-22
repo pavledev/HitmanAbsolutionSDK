@@ -700,7 +700,7 @@ void DirectXRenderer::DrawOBB3D(const SVector3& p_Min, const SVector3& p_Max, co
         return;
     }
 
-    const auto transform = *reinterpret_cast<DirectX::FXMMATRIX*>(&p_Transform);
+    const auto transform = *reinterpret_cast<const DirectX::XMMATRIX*>(&p_Transform);
 
     DirectX::XMVECTOR corners[] = {
         DirectX::XMVector3Transform(DirectX::SimpleMath::Vector3(p_Min.x, p_Min.y, p_Min.z), transform),
@@ -737,7 +737,7 @@ void DirectXRenderer::DrawBoundingQuads3D(const SVector3& p_Min, const SVector3&
         return;
     }
 
-    const auto transform = *reinterpret_cast<DirectX::FXMMATRIX*>(&p_Transform);
+    const auto transform = *reinterpret_cast<const DirectX::XMMATRIX*>(&p_Transform);
 
     DirectX::XMVECTOR corners[] = {
         DirectX::XMVector3Transform(DirectX::SimpleMath::Vector3(p_Min.x, p_Min.y, p_Min.z), transform),
@@ -1314,8 +1314,8 @@ DEFINE_THISCALL_DETOUR_WITH_CONTEXT(
         return { HookAction::Continue() };
     }
 
-    m_View = *reinterpret_cast<DirectX::FXMMATRIX*>(&p_RenderContext->m_mWorldToView);
-    m_Projection = *reinterpret_cast<DirectX::FXMMATRIX*>(&p_RenderContext->m_mViewToProjection);
+    m_View = *reinterpret_cast<const DirectX::XMMATRIX*>(&p_RenderContext->m_mWorldToView);
+    m_Projection = *reinterpret_cast<const DirectX::XMMATRIX*>(&p_RenderContext->m_mViewToProjection);
 
     m_ViewProjection = m_View * m_Projection;
     m_ProjectionViewInverse = (m_Projection * m_View).Invert();

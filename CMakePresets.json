@@ -45,6 +45,63 @@
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
         "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded"
       }
+    },
+    {
+      "name": "macos-base",
+      "description": "Cross-compiles for Windows on macOS",
+      "inherits": "base",
+      "hidden": true,
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": null,
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": {
+          "value": "${sourceDir}/cmake/toolchains/macos-clang-cl.cmake",
+          "type": "FILEPATH"
+        },
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/cmake/vcpkg-ports-macos",
+        "VCPKG_TARGET_TRIPLET": "x86-windows-sdk-macos",
+        "VCPKG_HOST_TRIPLET": null,
+        "XWIN_DIR": {
+          "value": "$env{HOME}/.xwin",
+          "type": "PATH"
+        },
+        "SIKARUGIR_APP": {
+          "value": "$env{HOME}/Applications/Sikarugir/Steam.app",
+          "type": "PATH"
+        },
+        "HMA_DIR": {
+          "value": "",
+          "type": "PATH"
+        }
+      }
+    },
+    {
+      "name": "macos-x86-Debug",
+      "inherits": [
+        "macos-base",
+        "x86-Debug"
+      ]
+    },
+    {
+      "name": "macos-x86-Release",
+      "inherits": [
+        "macos-base",
+        "x86-Release"
+      ]
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "macos-x86-Debug",
+      "configurePreset": "macos-x86-Debug"
+    },
+    {
+      "name": "macos-x86-Release",
+      "configurePreset": "macos-x86-Release"
     }
   ]
 }

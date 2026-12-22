@@ -373,7 +373,7 @@ void DynamicHeaderLibraryGenerator::CreateHeaderLibrary(const std::string& p_Res
     resourceHeaderHeader.m_nSystemMemoryRequirement = -1;
     resourceHeaderHeader.m_nVideoMemoryRequirement = -1;
 
-    headerLibraryBinaryWriter.Write(&resourceHeaderHeader, sizeof SResourceHeaderHeader);
+    headerLibraryBinaryWriter.Write(&resourceHeaderHeader, sizeof(SResourceHeaderHeader));
 
     uint32_t referencesChunkSize = 0;
 

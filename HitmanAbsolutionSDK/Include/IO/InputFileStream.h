@@ -46,16 +46,6 @@ public:
 		return buffer;
 	}
 
-	template<typename T>
-	T* Read(const size_t size) const
-	{
-		T* buffer = new T[size];
-
-		inputFileStream.read(reinterpret_cast<char*>(buffer), size);
-
-		return buffer;
-	}
-
 	template <typename T>
 	void Read(T* data, const size_t size)
 	{

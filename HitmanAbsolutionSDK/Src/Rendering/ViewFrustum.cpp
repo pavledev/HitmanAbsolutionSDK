@@ -37,8 +37,8 @@ void ViewFrustum::UpdateClipPlanes(const SMatrix& p_View, const SMatrix& p_Proje
         m_ClipPlaneProjectionMatrix = p_Projection;
     }
 
-    const DirectX::FXMMATRIX view = *reinterpret_cast<DirectX::FXMMATRIX*>(&p_View);
-    const DirectX::FXMMATRIX projection = *reinterpret_cast<DirectX::FXMMATRIX*>(&m_ClipPlaneProjectionMatrix);
+    const DirectX::FXMMATRIX view = *reinterpret_cast<const DirectX::XMMATRIX*>(&p_View);
+    const DirectX::FXMMATRIX projection = *reinterpret_cast<const DirectX::XMMATRIX*>(&m_ClipPlaneProjectionMatrix);
 
     MatrixCreateClipPlanesNormalized(m_Planes, view * projection);
 }

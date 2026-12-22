@@ -84,7 +84,7 @@ class ZRuntimeResourceID
 
     static ZRuntimeResourceID Create(uint64_t p_Resource)
     {
-        return { p_Resource >> 32, static_cast<uint32_t>(p_Resource) };
+        return { static_cast<uint32_t>(p_Resource >> 32), static_cast<uint32_t>(p_Resource) };
     }
 
     static ZRuntimeResourceID CreateLibraryResourceID(ZRuntimeResourceID p_Library, int32_t p_IndexInLibrary)

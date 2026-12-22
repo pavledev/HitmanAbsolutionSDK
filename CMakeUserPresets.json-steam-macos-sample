@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "macos-x86-Debug-Install",
+      "inherits": [ "macos-x86-Debug" ],
+      "cacheVariables": {
+        "GAME_INSTALL_PATH": "/path/to/SteamLibrary/steamapps/common/Hitman Absolution"
+      }
+    },
+    {
+      "name": "macos-x86-Release-Install",
+      "inherits": [ "macos-x86-Release" ],
+      "cacheVariables": {
+        "GAME_INSTALL_PATH": "/path/to/SteamLibrary/steamapps/common/Hitman Absolution"
+      }
+    }
+  ]
+}

@@ -134,6 +134,20 @@ The last option will minimize the game to the task bar. <p></p>
 ![image](https://github.com/user-attachments/assets/b9c25952-6a79-484a-815f-1d2d9e92f267)
 
 
+### Start Mission
+
+To start a mission directly instead of going to the main menu, add this to `sdk.ini` in the game folder (create the file if it doesn't exist):
+
+```ini
+[general]
+start_mission = assembly:/scenes/l01/l01_main.entity
+start_checkpoint = 3
+```
+
+`start_checkpoint` is optional and defaults to `0`, the start of the mission. The boot and intro movies are skipped when `start_mission` is set. Remove `start_mission` to go to the main menu again.
+
+Set `EnableSplashScreen=0` in `HMA.ini` to also skip the launcher window.
+
 ### Mods Configuration
 
 Mods like `FreeCamera`, `HUD`, `NoClip` and `Player` have a configurable `.ini` file in which you can change the key bindings at wish.
@@ -187,3 +201,85 @@ Accepted bindigs can be found in [THIS FILE](https://github.com/user-attachments
 | [HUD](/Mods/HUD) | Toggle HUD and all HUD items. |
 | [Camera](/Mods/Camera) | Change FOV and toggle LUT and Vignette effects. |
 --->
+
+## Building on macOS
+
+The SDK can be cross-compiled for Windows on a Mac with `clang-cl` and the MSVC and Windows SDK libraries.
+
+1. Install the tools with [Homebrew](https://brew.sh):
+
+   ```sh
+   brew install cmake ninja llvm lld xwin
+   ```
+
+2. Download the MSVC and Windows SDK libraries (about 2 GB on disk). `--accept-license` accepts the [Microsoft license terms](https://go.microsoft.com/fwlink/?LinkId=2086102).
+
+   ```sh
+   xwin --accept-license --arch x86 --cache-dir ~/.cache/xwin --include-debug-runtime splat --include-debug-libs --output ~/.xwin
+   ```
+
+   To use a different location, change `--output` and see [Changing the paths](#changing-the-paths). `~/.cache/xwin` can be deleted afterwards.
+
+3. Clone the repository with its submodules:
+
+   ```sh
+   git clone --recurse-submodules https://github.com/pavledev/HitmanAbsolutionSDK.git
+   cd HitmanAbsolutionSDK
+   ```
+
+4. Build it:
+
+   ```sh
+   cmake --preset macos-x86-Release
+   cmake --build --preset macos-x86-Release
+   cmake --install _build/macos-x86-Release
+   ```
+
+   The first configure also builds the dependencies, so it takes longer. The result is in `_install/macos-x86-Release/bin`. Use `macos-x86-Debug` for a debug build.
+
+### Changing the paths
+
+If your folders are different from the defaults, change them under `cacheVariables` of the `macos-base` preset in `CMakePresets.json`:
+
+| Variable | Description | Default |
+| -------- | ----------- | ------- |
+| `XWIN_DIR` | Folder with the libraries downloaded by `xwin` | `$env{HOME}/.xwin` |
+| `SIKARUGIR_APP` | [Sikarugir](https://github.com/Sikarugir-App/Sikarugir) wrapper that Steam is installed in | `$env{HOME}/Applications/Sikarugir/Steam.app` |
+| `HMA_DIR` | Folder with `HMA.exe` | Empty, which finds it through the Steam library folders |
+
+For example:
+
+```json
+"HMA_DIR": {
+  "value": "/Volumes/Games/SteamLibrary/steamapps/common/Hitman Absolution",
+  "type": "PATH"
+}
+```
+
+Use full paths or `$env{HOME}`, since `~` doesn't work here. Run `cmake --preset macos-x86-Release` again afterwards, or **Tools > CMake > Reload CMake Project** in CLion. `SIKARUGIR_APP` and `HMA_DIR` are only used to [run the game from CLion](#running-from-clion-with-sikarugir).
+
+### CLion
+
+Open the project, go to **Settings > Build, Execution, Deployment > CMake**, enable the `macos-x86-Release` or `macos-x86-Debug` profile and disable the default `Debug` profile, which uses the Mac compiler.
+
+### Installing to the game folder
+
+Copy `CMakeUserPresets.json-steam-macos-sample` to `CMakeUserPresets.json`, set `GAME_INSTALL_PATH` to your game folder and use the `macos-x86-Release-Install` preset. Installing overwrites `HMA.ini` in the game folder.
+
+### Running the game with Wine
+
+Wine uses its own `dinput8.dll` by default, so the SDK won't load until you add a DLL override for `HMA.exe` that sets `dinput8` to `native,builtin`, e.g. in the Libraries tab of `winecfg`.
+
+### Running from CLion with Sikarugir
+
+There is an optional CLion run configuration for macOS. It's a sample file so that it doesn't show up on Windows. To use it, make a copy without `-macos-sample` at the end of the name:
+
+```sh
+cp ".run/Hitman Absolution (Sikarugir).run.xml-macos-sample" ".run/Hitman Absolution (Sikarugir).run.xml"
+```
+
+Then select `Hitman Absolution (Sikarugir)` in the run configurations list. Reopen the project if it's not there. Git ignores the copy.
+
+It builds the `macos-x86-Release` preset, copies the SDK to the game folder and starts the game through the Windows version of Steam in a [Sikarugir](https://github.com/Sikarugir-App/Sikarugir) wrapper. The SDK log is shown in the Run window. It keeps an existing `HMA.ini`.
+
+If your wrapper or game is in a different place, see [Changing the paths](#changing-the-paths). The run configuration can also be started from a terminal with `scripts/run-sikarugir.sh`.

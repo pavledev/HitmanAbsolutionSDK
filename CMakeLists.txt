@@ -4,6 +4,13 @@ project("HitmanAbsolutionSDK" C CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(GAME_INSTALL_PATH "" CACHE PATH "Path of Hitman Absolution folder.")
+
+if (CMAKE_HOST_APPLE)
+	# Used by scripts/run-sikarugir.sh.
+	set(SIKARUGIR_APP "" CACHE PATH "Path of the Sikarugir wrapper that Steam is installed in.")
+	set(HMA_DIR "" CACHE PATH "Path of the folder with HMA.exe. Found through Steam if empty.")
+endif()
+
 set(VCPKG_BUILD_ROOT "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}")
 
 find_package(directxtk CONFIG REQUIRED)

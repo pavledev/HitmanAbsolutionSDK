@@ -219,8 +219,8 @@ template<typename TKey, typename TValue, typename THashMapPolicy = TDefaultHashM
         IAllocator* allocator = (*Globals::MemoryManager)->m_pNormalAllocator;
 
         m_info.m_nBuckets = p_BucketCount;
-        m_info.m_pBuckets = static_cast<uint32_t*>(allocator->Allocate(sizeof(uint32_t) * p_BucketCount));
-        m_info.m_pNodes = static_cast<NodeType*>(allocator->AllocateAligned(sizeof(NodeType) * p_BucketCount, alignof(NodeType)));
+        m_info.m_pBuckets = static_cast<uint32_t*>(allocator->Allocate(sizeof(uint32_t) * p_BucketCount, 0));
+        m_info.m_pNodes = static_cast<NodeType*>(allocator->AllocateAligned(sizeof(NodeType) * p_BucketCount, alignof(NodeType), 0));
 
         std::fill_n(m_info.m_pBuckets, p_BucketCount, UINT32_MAX);
 
@@ -493,8 +493,8 @@ template<typename TKey, typename TValue, typename THashMapPolicy = TDefaultHashM
         }
 
         IAllocator* allocator = (*Globals::MemoryManager)->m_pNormalAllocator;
-        uint32_t* newBuckets = static_cast<uint32_t*>(allocator->Allocate(sizeof(uint32_t) * p_NewBucketCount));
-        NodeType* newNodes = static_cast<NodeType*>(allocator->AllocateAligned(sizeof(NodeType) * p_NewBucketCount, alignof(NodeType)));
+        uint32_t* newBuckets = static_cast<uint32_t*>(allocator->Allocate(sizeof(uint32_t) * p_NewBucketCount, 0));
+        NodeType* newNodes = static_cast<NodeType*>(allocator->AllocateAligned(sizeof(NodeType) * p_NewBucketCount, alignof(NodeType), 0));
 
         std::fill_n(newBuckets, p_NewBucketCount, UINT32_MAX);
 
