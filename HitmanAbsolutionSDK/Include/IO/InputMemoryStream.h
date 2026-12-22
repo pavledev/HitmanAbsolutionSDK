@@ -50,18 +50,6 @@ public:
 		return buffer;
 	}
 
-	template<typename T>
-	T* Read(const size_t size) const
-	{
-		T* buffer = new T[size];
-
-		memcpy(buffer, reinterpret_cast<T*>(reinterpret_cast<uintptr_t>(this->buffer) + position), sizeof(T) * size);
-
-		position += size;
-
-		return buffer;
-	}
-
 	template <typename T>
 	void Read(T* data, const size_t size)
 	{

@@ -12,6 +12,8 @@
 #include <Glacier/ZModule.h>
 #include <Glacier/ZApplication.h>
 #include <Glacier/ZConfig.h>
+#include <Glacier/ZLevelManager.h>
+#include <Glacier/ZMenu.h>
 
 #include "ModSDK.h"
 #include "Globals.h"
@@ -115,6 +117,12 @@ void ModSDK::Startup()
     Hooks::ZHitman5Module_Initialize->AddDetour(this, &ModSDK::ZHitman5Module_Initialize);
     Hooks::ZEngineAppCommon_Initialize->AddDetour(this, &ModSDK::ZEngineAppCommon_Initialize);
     Hooks::ZEngineAppCommon_Uninitialize->AddDetour(this, &ModSDK::ZEngineAppCommon_Uninitialize);
+
+    if (!m_StartMission.empty())
+    {
+        Hooks::ZLevelSelectManager_GetBootMovie->AddDetour(this, &ModSDK::ZLevelSelectManager_GetBootMovie);
+        Hooks::ZMenuManager_SetStartupState->AddDetour(this, &ModSDK::ZMenuManager_SetStartupState);
+    }
 
     Hooks::ZRenderDevice_Present->AddDetour(this, &ModSDK::ZRenderDevice_Present);
     Hooks::ZRenderSwapChain_Resize->AddDetour(this, &ModSDK::ZRenderSwapChain_Resize);
@@ -828,6 +836,23 @@ void ModSDK::LoadConfiguration()
         m_DisableUpdateCheck = general.get("disable_update_check") == "true";
     }
 
+    if (general.has("start_mission"))
+    {
+        m_StartMission = general.get("start_mission");
+    }
+
+    if (general.has("start_checkpoint") && !general.get("start_checkpoint").empty())
+    {
+        try
+        {
+            m_StartCheckpoint = std::stoi(general.get("start_checkpoint"));
+        }
+        catch (const std::exception&)
+        {
+            Logger::Error("Could not parse start_checkpoint value from sdk.ini. Using default value.");
+        }
+    }
+
     const auto& ui = ini["ui"];
 
     if (ui.has("noui") && ui.get("noui") == "true")
@@ -1346,6 +1371,39 @@ DEFINE_THISCALL_DETOUR_WITH_CONTEXT(ModSDK, void, ZEngineAppCommon_Uninitialize,
     p_Hook->CallOriginal(p_EngineAppCommon);
 
     OnEngineUninitialized();
+
+    return { HookAction::Return() };
+}
+
+DEFINE_THISCALL_DETOUR_WITH_CONTEXT(
+    ModSDK, ZRuntimeResourceID*, ZLevelSelectManager_GetBootMovie, ZLevelSelectManager* p_LevelSelectManager, ZRuntimeResourceID& p_Result
+)
+{
+    // The mission doesn't finish loading if it's started after the boot movie has played.
+    p_Result = ZRuntimeResourceID();
+
+    return { HookAction::Return(), &p_Result };
+}
+
+DEFINE_THISCALL_DETOUR_WITH_CONTEXT(ModSDK, void, ZMenuManager_SetStartupState, ZMenuManager* p_MenuManager, EMenuStartupState p_NewState)
+{
+    // Skip the intro movie, since the mission can only be started once the main menu is up.
+    if (p_NewState == EMENUPHASE_INTRO_MOVIE)
+    {
+        p_NewState = EMENUPHASE_MAIN_MENU;
+    }
+
+    p_Hook->CallOriginal(p_MenuManager, p_NewState);
+
+    if (p_NewState == EMENUPHASE_MAIN_MENU && !m_StartMission.empty())
+    {
+        Logger::Info("Starting mission {} from checkpoint {}.", m_StartMission, m_StartCheckpoint);
+
+        Globals::LevelManager->StartMission(m_StartMission, m_StartCheckpoint);
+
+        // Only start it once, so that the main menu works after leaving the mission.
+        m_StartMission.clear();
+    }
 
     return { HookAction::Return() };
 }
