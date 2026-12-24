@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.12)
 
 # The current version of the SDK.
 set(HitmanAbsolutionSDK_VER_MAJOR 2)
-set(HitmanAbsolutionSDK_VER_MINOR 1)
+set(HitmanAbsolutionSDK_VER_MINOR 2)
 set(HitmanAbsolutionSDK_VER_PATCH 0)
 
 # The current version of the SDK ABI.
