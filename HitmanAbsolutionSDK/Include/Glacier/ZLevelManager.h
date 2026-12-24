@@ -42,7 +42,8 @@ class ZLevelManager : public IComponentInterface
      * @param p_StartCheckpointID The token of the checkpoint to start from, empty when starting by index.
      * @param p_BonusWeapon The bonus weapon's token, or an empty token for none.
      * @param p_BonusOutfit The bonus outfit's token, or an empty token for none.
-     * @param p_Restoring Whether a saved game is being restored.
+     * @param p_Restoring Whether to place 47 at the checkpoint. The main menu passes true for any checkpoint except 0.
+     * If it's false for another checkpoint, 47 starts at the first one, where the level isn't loaded.
      * @param p_UseSaveGame Whether to use the saved game. The main menu passes true for a story mission.
      */
     void SwitchToScene(
@@ -64,7 +65,7 @@ class ZLevelManager : public IComponentInterface
      */
     void StartMission(const ZString& p_SceneResource, const int32_t p_CheckpointIndex = 0)
     {
-        SwitchToScene(eCGM_STORYMODE, p_SceneResource, p_CheckpointIndex);
+        SwitchToScene(eCGM_STORYMODE, p_SceneResource, p_CheckpointIndex, STokenID(), STokenID(), STokenID(), p_CheckpointIndex != 0);
     }
 
     SSceneParameters m_SceneTransitionData;            // 0x4
