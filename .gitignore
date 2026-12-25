@@ -7,3 +7,6 @@ install/
 *.aps
 **/RC[0-9A-Fa-f]*
 .idea/
+/CMakeUserPresets.json
+
+.run/Hitman Absolution (Sikarugir).run.xml

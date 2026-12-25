@@ -434,6 +434,11 @@ void DirectXRenderer::TeardownRenderer()
 
 void DirectXRenderer::Draw(ZRenderTargetView* p_RenderTargetView)
 {
+    if (!p_RenderTargetView)
+    {
+        return;
+    }
+
     ID3D11DeviceContext* immediateContext = Globals::RenderManager->m_pRenderDevice->m_pDeviceContextImmediate;
 
     D3D11StateGuard stateGuard(immediateContext);
@@ -460,6 +465,12 @@ void DirectXRenderer::Draw(ZRenderTargetView* p_RenderTargetView)
 
 void DirectXRenderer::DepthDraw(ZRenderTargetView* p_RenderTargetView, ZRenderDepthStencilView* p_RenderDepthStencilView)
 {
+    // The game has no depth stencil view while it switches to another scene of a mission.
+    if (!p_RenderTargetView || !p_RenderDepthStencilView)
+    {
+        return;
+    }
+
     ID3D11DeviceContext* immediateContext = Globals::RenderManager->m_pRenderDevice->m_pDeviceContextImmediate;
 
     D3D11StateGuard stateGuard(immediateContext);
